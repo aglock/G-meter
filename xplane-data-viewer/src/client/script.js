@@ -1,16 +1,11 @@
-const socket = new WebSocket('ws://localhost:3000'); // Adjust the port if necessary
-
-socket.onopen = function() {
-    console.log('Connected to the server');
-};
-
-socket.onmessage = function(event) {
-    const data = JSON.parse(event.data);
-    updateDisplay(data);
-};
+function fetchData() {
+    fetch('/data')
+        .then(response => response.json())
+        .then(data => updateDisplay(data))
+        .catch(error => console.error('Fetch error:', error));
+}
 
 function updateDisplay(data) {
-    // Update the web page with the received data
     const displayElement = document.getElementById('data-display');
     displayElement.innerHTML = `
         <h2>X-Plane Data</h2>
@@ -18,10 +13,6 @@ function updateDisplay(data) {
     `;
 }
 
-socket.onerror = function(error) {
-    console.error('WebSocket Error: ', error);
-};
-
-socket.onclose = function() {
-    console.log('Disconnected from the server');
-};
+// Poll for new data every second
+fetchData();
+setInterval(fetchData, 1000);

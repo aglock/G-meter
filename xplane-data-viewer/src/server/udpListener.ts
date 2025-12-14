@@ -3,6 +3,7 @@ import dgram from 'dgram';
 export class UdpListener {
     private server: dgram.Socket;
     private port: number;
+    private latestData: Buffer | null = null;
 
     constructor(port: number = 49000) {
         this.port = port;
@@ -21,6 +22,11 @@ export class UdpListener {
 
     private handleIncomingData(msg: Buffer, rinfo: dgram.RemoteInfo): void {
         console.log(`Received ${msg.length} bytes from ${rinfo.address}:${rinfo.port}`);
-        // Here you can process the incoming data as needed
+        // Store latest payload; parsing can be added later
+        this.latestData = msg;
+    }
+
+    public getData(): Buffer | null {
+        return this.latestData;
     }
 }
