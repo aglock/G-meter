@@ -1,0 +1,22 @@
+{
+  "name": "xplane-data-viewer",
+  "version": "1.0.0",
+  "description": "A web application to display data streamed from X-Plane 12 via UDP.",
+  "main": "src/server/server.ts",
+  "scripts": {
+    "start": "ts-node src/server/server.ts",
+    "build": "tsc",
+    "dev": "ts-node-dev src/server/server.ts"
+  },
+  "dependencies": {
+    "express": "^4.17.1",
+    "dgram": "^1.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^4.5.4",
+    "ts-node": "^10.4.0",
+    "ts-node-dev": "^1.1.8"
+  },
+  "author": "",
+  "license": "ISC"
+}
