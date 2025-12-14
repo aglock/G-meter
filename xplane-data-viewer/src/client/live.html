@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>X-Plane Live Value</title>
+    <style>
+      body { font-family: Arial, sans-serif; background: #0f172a; color: #e2e8f0; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+      .card { background: #1e293b; padding: 32px; border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,0.35); text-align: center; min-width: 260px; }
+      .label { letter-spacing: 0.08em; font-size: 12px; color: #94a3b8; }
+      #value { font-size: 64px; font-weight: 700; margin-top: 12px; }
+      .muted { margin-top: 12px; color: #94a3b8; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="label">DATASET 0 — VALUE 5</div>
+      <div id="value">--.-</div>
+      <div class="muted">Live from UDP stream</div>
+    </div>
+    <script>
+      const valueEl = document.getElementById('value');
+      const evtSource = new EventSource('/stream');
+      evtSource.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          if (payload.value === null || Number.isNaN(payload.value)) {
+            valueEl.textContent = '--.-';
+          } else {
+            valueEl.textContent = Number(payload.value).toFixed(1);
+          }
+        } catch (e) {
+          console.error('Failed to parse event data', e);
+        }
+      };
+      evtSource.onerror = () => {
+        valueEl.textContent = '--.-';
+      };
+    </script>
+  </body>
+</html>
