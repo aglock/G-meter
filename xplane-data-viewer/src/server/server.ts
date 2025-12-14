@@ -10,13 +10,17 @@ const udpListener = new UdpListener(UDP_PORT);
 app.use(express.static('src/client'));
 
 app.get('/data', (req: Request, res: Response) => {
-    const data = udpListener.getData();
-    if (!data) {
+    const { raw, parsed } = udpListener.getData();
+    if (!raw) {
         res.json({ message: 'No data received yet' });
         return;
     }
 
-    res.json({ raw: data.toString('utf-8'), bytes: Array.from(data.values()) });
+    res.json({
+        header: parsed?.header ?? null,
+        dataSets: parsed?.dataSets ?? [],
+        rawBytes: Array.from(raw.values())
+    });
 });
 
 udpListener.startListening();

@@ -1,9 +1,11 @@
 import dgram from 'dgram';
+import { parseDataPacket, ParsedDataPacket } from './dataParser';
 
 export class UdpListener {
     private server: dgram.Socket;
     private port: number;
-    private latestData: Buffer | null = null;
+    private latestPacket: Buffer | null = null;
+    private latestParsed: ParsedDataPacket | null = null;
 
     constructor(port: number = 49000) {
         this.port = port;
@@ -22,11 +24,17 @@ export class UdpListener {
 
     private handleIncomingData(msg: Buffer, rinfo: dgram.RemoteInfo): void {
         console.log(`Received ${msg.length} bytes from ${rinfo.address}:${rinfo.port}`);
-        // Store latest payload; parsing can be added later
-        this.latestData = msg;
+        this.latestPacket = msg;
+
+        try {
+            this.latestParsed = parseDataPacket(msg);
+        } catch (err) {
+            console.error('Failed to parse DATA packet:', err);
+            this.latestParsed = null;
+        }
     }
 
-    public getData(): Buffer | null {
-        return this.latestData;
+    public getData(): { raw: Buffer | null; parsed: ParsedDataPacket | null } {
+        return { raw: this.latestPacket, parsed: this.latestParsed };
     }
 }
